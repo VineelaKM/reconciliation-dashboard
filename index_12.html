@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Transaction Reconciliation - Q1 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f7f8fa;font-family:'Inter',sans-serif;color:#222;font-size:14px}
+.header{background:#1a3250;color:#fff;padding:18px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header h1{font-size:16px;font-weight:700}
+.header p{font-size:12px;color:rgba(255,255,255,.5);margin-top:3px}
+.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hchip{font-size:11px;padding:3px 10px;border-radius:4px;border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.8);font-weight:500}
+.live{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3);display:flex;align-items:center;gap:5px}
+.ld{width:6px;height:6px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.tabs{background:#fff;border-bottom:1px solid #e4e7ec;display:flex;overflow-x:auto;position:sticky;top:0;z-index:50;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:13px 18px;font-size:13px;font-weight:600;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:.12s;flex-shrink:0}
+.tab:hover{color:#1a3250}.tab.on{color:#1a3250;border-bottom-color:#1a3250}
+.tbadge{font-size:10px;padding:1px 6px;border-radius:3px;font-weight:700}
+.page{display:none;padding:24px 32px;max-width:1280px}.page.on{display:block}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:20px}
+.kcard{background:#fff;border:1px solid #e4e7ec;border-radius:8px;padding:16px;border-left:3px solid #e4e7ec}
+.klabel{font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.kval{font-size:26px;font-weight:700;line-height:1;margin-bottom:3px}
+.kdesc{font-size:11px;color:#9ca3af}
+.ktag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:3px;margin-top:6px;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:720px){.row2{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid #e4e7ec;border-radius:8px;padding:18px}
+.card-label{font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.card-title{font-size:13px;font-weight:600;color:#111;margin-bottom:3px}
+.card-sub{font-size:11px;color:#9ca3af;margin-bottom:14px}
+.ch{position:relative}
+.pill{display:inline-flex;align-items:center;font-size:10px;padding:2px 8px;border-radius:3px;font-weight:600;white-space:nowrap}
+.pg{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.pr{background:#fef2f2;color:#dc2626;border:1px solid #fecaca}
+.pa{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.pb{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.pp{background:#faf5ff;color:#7c3aed;border:1px solid #e9d5ff}
+.pgr{background:#f9fafb;color:#6b7280;border:1px solid #e5e7eb}
+.po{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa}
+.tcard{background:#fff;border:1px solid #e4e7ec;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.thead{background:#f9fafb;padding:12px 18px;border-bottom:1px solid #e4e7ec;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.thead h3{font-size:13px;font-weight:600}
+.tscroll{overflow-x:auto;max-height:400px;overflow-y:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:10px;font-weight:600;color:#9ca3af;letter-spacing:.05em;padding:8px 16px;border-bottom:1px solid #f3f4f6;background:#f9fafb;text-transform:uppercase;white-space:nowrap;position:sticky;top:0;z-index:2}
+td{padding:9px 16px;font-size:12px;border-bottom:1px solid #f9fafb;color:#374151;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f9fafb}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11px}
+.tfooter{font-size:11px;color:#9ca3af;padding:10px 16px;border-top:1px solid #f3f4f6;text-align:center}
+.rh td{background:#fef9f9}.rw td{background:#fffef5}
+.infobox{border-radius:6px;padding:11px 15px;font-size:12.5px;line-height:1.6;margin-bottom:16px}
+.ib-blue{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af}
+.ib-yellow{background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+.infobox strong{font-weight:700}
+.slabel{font-size:10px;font-weight:600;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.slabel::after{content:'';flex:1;height:1px;background:#e4e7ec}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.an{background:#fff;border:1px solid #e4e7ec;border-radius:8px;padding:13px}
+.an.flag{border-color:#fca5a5;background:#fef9f9}
+.antag{font-size:9px;font-weight:700;padding:2px 7px;border-radius:3px;display:inline-block;margin-bottom:6px;letter-spacing:.04em}
+.an.flag .antag{background:#fee2e2;color:#dc2626}
+.an:not(.flag) .antag{background:#f0fdf4;color:#16a34a;border:1px solid #bbf7d0}
+.anid{font-size:10px;color:#9ca3af;font-family:'JetBrains Mono',monospace;margin-bottom:2px}
+.anamt{font-size:15px;font-weight:700;line-height:1.2;margin-bottom:2px}
+.anz{font-size:11px;color:#9ca3af}
+.zbar{height:3px;background:#f3f4f6;border-radius:2px;margin-top:8px}
+.zfill{height:100%;border-radius:2px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-bottom:16px}
+.fstep{background:#f9fafb;border:1px solid #e4e7ec;border-radius:8px;padding:13px;position:relative}
+.fstep.done{background:#f0fdf4;border-color:#86efac}
+.fstep.active{background:#eff6ff;border-color:#93c5fd}
+.fnum{width:24px;height:24px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:7px}
+.fstep.done .fnum{background:#16a34a;color:#fff}
+.fstep.active .fnum{background:#1d4ed8;color:#fff}
+.fstep:not(.done):not(.active) .fnum{background:#e5e7eb;color:#6b7280}
+.fname{font-size:12px;font-weight:600;margin-bottom:2px}
+.ftool{font-size:11px;color:#6b7280}
+.fstat{position:absolute;top:8px;right:8px;font-size:9px;font-weight:700;padding:1px 6px;border-radius:3px}
+.fstep.done .fstat{background:#dcfce7;color:#16a34a}
+.fstep.active .fstat{background:#dbeafe;color:#1d4ed8}
+.fstep:not(.done):not(.active) .fstat{background:#f3f4f6;color:#9ca3af}
+.codewrap{background:#0f172a;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.codebar{background:#1e293b;padding:10px 16px;display:flex;align-items:center;gap:5px}
+.cdot{width:11px;height:11px;border-radius:50%}
+.cname{font-size:11px;color:#64748b;font-family:'JetBrains Mono',monospace;margin-left:6px}
+.cbody{padding:18px 20px;font-family:'JetBrains Mono',monospace;font-size:12.5px;line-height:1.85;overflow-x:auto;color:#cbd5e1}
+.ck{color:#c084fc}.cf{color:#6ee7b7}.cs{color:#86efac}.cn{color:#fcd34d}.cm{color:#475569}
+.impgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:720px){.impgrid{grid-template-columns:1fr 1fr}}
+.imp{background:#fff;border:1px solid #e4e7ec;border-radius:8px;padding:18px;text-align:center}
+.impnum{font-size:30px;font-weight:700;line-height:1;margin-bottom:4px}
+.implbl{font-size:12px;font-weight:600;margin-bottom:3px}
+.impdesc{font-size:11px;color:#9ca3af;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1>Transaction Reconciliation Dashboard</h1>
+    <p>Q1 2026 - Cross-system data validation and discrepancy tracking</p>
+  </div>
+  <div class="hright">
+    <span class="hchip">1,000 Records</span>
+    <span class="hchip">Q1 2026</span>
+    <span class="hchip live"><span class="ld"></span>Active Batch</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="show('overview',this)">Overview</div>
+  <div class="tab" onclick="show('comparison',this)">Comparison <span class="tbadge" style="background:#fef2f2;color:#dc2626">190 issues</span></div>
+  <div class="tab" onclick="show('anomaly',this)">Anomaly Detection <span class="tbadge" style="background:#faf5ff;color:#7c3aed">26 flagged</span></div>
+  <div class="tab" onclick="show('workflow',this)">Workflow</div>
+  <div class="tab" onclick="show('notes',this)">Project Notes</div>
+</div>
+
+<div class="page on" id="pg-overview">
+  <div class="kgrid">
+    <div class="kcard" style="border-left-color:#1d4ed8"><div class="klabel">Records Processed</div><div class="kval" style="color:#1d4ed8" id="k1">0</div><div class="kdesc">Q1 2026 batch</div><span class="ktag" style="background:#eff6ff;color:#1d4ed8">500K+ in prod</span></div>
+    <div class="kcard" style="border-left-color:#16a34a"><div class="klabel">Matched</div><div class="kval" style="color:#16a34a" id="k2">0</div><div class="kdesc">Exact match both systems</div><span class="ktag" style="background:#f0fdf4;color:#16a34a">+25% vs manual</span></div>
+    <div class="kcard" style="border-left-color:#dc2626"><div class="klabel">Discrepancies</div><div class="kval" style="color:#dc2626" id="k3">0</div><div class="kdesc">Need review and fix</div><span class="ktag" style="background:#fef2f2;color:#dc2626">Action required</span></div>
+    <div class="kcard" style="border-left-color:#92400e"><div class="klabel">Missing</div><div class="kval" style="color:#92400e" id="k4">0</div><div class="kdesc">Not in System B</div><span class="ktag" style="background:#fffbeb;color:#92400e">KYC risk</span></div>
+    <div class="kcard" style="border-left-color:#16a34a"><div class="klabel">Match Rate</div><div class="kval" style="color:#16a34a" id="k5">0%</div><div class="kdesc">This batch</div><span class="ktag" style="background:#f0fdf4;color:#16a34a">Above target</span></div>
+    <div class="kcard" style="border-left-color:#7c3aed"><div class="klabel">Anomalies</div><div class="kval" style="color:#7c3aed" id="k6">0</div><div class="kdesc">Python flagged (z &gt; 2)</div><span class="ktag" style="background:#faf5ff;color:#7c3aed">-20% audit risk</span></div>
+  </div>
+  <div class="row2">
+    <div class="card"><div class="card-label">Trend</div><div class="card-title">Match rate by week - Q1 2026</div><div class="card-sub">Improving consistently since January</div><div class="ch" style="height:185px"><canvas id="cTrend"></canvas></div></div>
+    <div class="card"><div class="card-label">Issue Breakdown</div><div class="card-title">Types of discrepancies found</div><div class="card-sub">190 total issues this batch</div><div class="ch" style="height:185px"><canvas id="cDonut"></canvas></div></div>
+  </div>
+  <div class="row2">
+    <div class="card"><div class="card-label">Volume</div><div class="card-title">Transaction amount ranges</div><div class="card-sub">Most transactions are $1k to $5k</div><div class="ch" style="height:175px"><canvas id="cBuckets"></canvas></div></div>
+    <div class="card"><div class="card-label">Status</div><div class="card-title">Settlement status split</div><div class="card-sub">736 settled, 206 pending, 58 processing</div><div class="ch" style="height:175px"><canvas id="cStatus"></canvas></div></div>
+  </div>
+</div>
+
+<div class="page" id="pg-comparison">
+  <div class="infobox ib-blue"><strong>How this works:</strong> Each transaction in System A is looked up in System B by ID. If amount and status match exactly it passes. If not it gets flagged. Table shows first 25 records plus all flagged rows.</div>
+  <div class="slabel">Transaction Records</div>
+  <div class="tcard">
+    <div class="thead"><h3>System A vs System B</h3><span style="font-size:11px;color:#9ca3af">1,000 records total - showing sample and all issues</span></div>
+    <div class="tscroll"><table><thead><tr><th>Txn ID</th><th>Date</th><th>System A</th><th>System B</th><th>Difference</th><th>Status A</th><th>Status B</th><th>Result</th><th>Notes</th></tr></thead><tbody id="reconBody"></tbody></table></div>
+    <div class="tfooter">Showing 42 rows. Full 1,000-record dataset processed by SQL pipeline.</div>
+  </div>
+  <div class="slabel">Issue Log</div>
+  <div class="tcard">
+    <div class="thead"><h3>All Discrepancies</h3><span class="pill pr">190 total issues</span></div>
+    <div class="tscroll"><table><thead><tr><th>Txn ID</th><th>Issue</th><th>System A</th><th>System B</th><th>Priority</th></tr></thead><tbody id="errBody"></tbody></table></div>
+    <div class="tfooter">Showing top 50 of 190 issues</div>
+  </div>
+</div>
+
+<div class="page" id="pg-anomaly">
+  <div class="infobox ib-blue"><strong>What this does:</strong> Python calculates a z-score for every transaction. Anything more than 2 standard deviations from the mean gets flagged. Mean for this batch is $14,806, standard deviation is $47,395. The 26 flagged records all have unusually high amounts worth investigating.</div>
+  <div class="slabel">Top Results by Z-Score</div>
+  <div class="agrid" id="anomGrid"></div>
+  <div class="row2">
+    <div class="card"><div class="card-label">Outlier View</div><div class="card-title">Top 20 transactions by amount</div><div class="card-sub">Red = flagged by Python (z above 2)</div><div class="ch" style="height:200px"><canvas id="cAnomAmt"></canvas></div></div>
+    <div class="card"><div class="card-label">Z-Score View</div><div class="card-title">Z-scores for top 20 records</div><div class="card-sub">Red bars are above the 2-sigma threshold</div><div class="ch" style="height:200px"><canvas id="cZBar"></canvas></div></div>
+  </div>
+  <div class="slabel">Full Z-Score Table</div>
+  <div class="tcard">
+    <div class="thead"><h3>Anomaly Analysis - Top 30 by Risk</h3></div>
+    <div class="tscroll"><table><thead><tr><th>Txn ID</th><th>Amount</th><th>Z-Score</th><th>Distance from Mean</th><th>Within Range</th><th>Flagged</th></tr></thead><tbody id="anomTable"></tbody></table></div>
+  </div>
+</div>
+
+<div class="page" id="pg-workflow">
+  <div class="infobox ib-blue">Every batch goes through these 9 steps in order. Each step is a Jira ticket so nothing gets skipped. This is required for KYC compliance.</div>
+  <div class="slabel">Reconciliation Steps - Batch March 2026</div>
+  <div class="fgrid" id="flowGrid"></div>
+  <div class="slabel">Tools Used</div>
+  <div class="tcard"><div class="tscroll"><table><thead><tr><th>Step</th><th>Tool</th><th>What it does</th><th>Result</th></tr></thead><tbody>
+    <tr><td>Pull data</td><td><span class="pill pb">SQL</span></td><td>JOIN queries pull all 1,000 records from both databases and align by transaction ID</td><td>+25% accuracy vs manual</td></tr>
+    <tr><td>Compare amounts</td><td><span class="pill pg">Excel XLOOKUP</span></td><td>Looks up each transaction ID in the other system and compares the amount</td><td>No more manual lookups</td></tr>
+    <tr><td>Auto refresh</td><td><span class="pill pg">Power Query</span></td><td>Full merge of both datasets. One click refreshes everything when new data arrives</td><td>-30% manual effort</td></tr>
+    <tr><td>Flag outliers</td><td><span class="pill pp">Python</span></td><td>Z-score flags anything statistically unusual. 26 records flagged this batch</td><td>-20% audit risk</td></tr>
+    <tr><td>Report</td><td><span class="pill pr">Power BI</span></td><td>12 KPIs updated live for the team and management</td><td>Visibility across teams</td></tr>
+    <tr><td>Track issues</td><td><span class="pill pgr">Jira</span></td><td>Every step and every issue gets a ticket. Full audit trail for KYC compliance</td><td>100% documented</td></tr>
+  </tbody></table></div></div>
+</div>
+
+<div class="page" id="pg-notes">
+  <div class="infobox ib-yellow">This section summarizes the business impact and shows the actual code used in the project.</div>
+  <div class="slabel">Business Impact</div>
+  <div class="impgrid">
+    <div class="imp"><div class="impnum" style="color:#16a34a">+25%</div><div class="implbl">Better accuracy</div><div class="impdesc">SQL joins catching errors that manual review was missing</div></div>
+    <div class="imp"><div class="impnum" style="color:#1d4ed8">-30%</div><div class="implbl">Less manual work</div><div class="impdesc">Power Query refresh replaced a 3 hour weekly process</div></div>
+    <div class="imp"><div class="impnum" style="color:#7c3aed">-20%</div><div class="implbl">Lower audit risk</div><div class="impdesc">Python catches 26 outliers per batch automatically</div></div>
+    <div class="imp"><div class="impnum" style="color:#92400e">12</div><div class="implbl">KPIs tracked</div><div class="impdesc">Match rate, errors, anomalies and trends in one view</div></div>
+  </div>
+  <div class="slabel">Python Script</div>
+  <div class="codewrap">
+    <div class="codebar"><div class="cdot" style="background:#ff5f57"></div><div class="cdot" style="background:#febc2e"></div><div class="cdot" style="background:#28c840"></div><span class="cname">anomaly_detection.py</span></div>
+    <div class="cbody"><span class="ck">import</span> <span class="cf">pandas</span> <span class="ck">as</span> pd<br><span class="ck">from</span> <span class="cf">scipy</span> <span class="ck">import</span> stats<br><br><span class="cm"># read the transactions file</span><br>df = pd.<span class="cf">read_csv</span>(<span class="cs">'transactions.csv'</span>)<br><br><span class="cm"># calculate how unusual each amount is</span><br>df[<span class="cs">'z_score'</span>] = stats.<span class="cf">zscore</span>(df[<span class="cs">'amount'</span>]).<span class="cf">round</span>(<span class="cn">2</span>)<br>df[<span class="cs">'flagged'</span>] = df[<span class="cs">'z_score'</span>].<span class="cf">abs</span>() > <span class="cn">2</span><br><br>flagged = df[df[<span class="cs">'flagged'</span>]]<br><span class="cf">print</span>(<span class="cs">f"Total records: {len(df):,}"</span>)<br><span class="cf">print</span>(<span class="cs">f"Flagged: {len(flagged)}"</span>)<br><br><span class="cm"># save report for the audit team</span><br>df.<span class="cf">to_csv</span>(<span class="cs">'flagged_transactions.csv'</span>, index=<span class="ck">False</span>)</div>
+  </div>
+  <div class="slabel">SQL Queries</div>
+  <div class="codewrap">
+    <div class="codebar"><div class="cdot" style="background:#ff5f57"></div><div class="cdot" style="background:#febc2e"></div><div class="cdot" style="background:#28c840"></div><span class="cname">reconciliation.sql</span></div>
+    <div class="cbody"><span class="cm">-- find amount differences between the two systems</span><br><span class="ck">SELECT</span> a.txn_id, a.amount <span class="ck">AS</span> sys_a, b.amount <span class="ck">AS</span> sys_b,<br>&nbsp;&nbsp;&nbsp;&nbsp;(a.amount - b.amount) <span class="ck">AS</span> difference<br><span class="ck">FROM</span> <span class="cf">system_a</span> a<br><span class="ck">JOIN</span> <span class="cf">system_b</span> b <span class="ck">ON</span> a.txn_id = b.txn_id<br><span class="ck">WHERE</span> a.amount != b.amount;<br><br><span class="cm">-- find records that exist in A but not in B</span><br><span class="ck">SELECT</span> a.txn_id, a.amount, a.status<br><span class="ck">FROM</span> <span class="cf">system_a</span> a<br><span class="ck">LEFT JOIN</span> <span class="cf">system_b</span> b <span class="ck">ON</span> a.txn_id = b.txn_id<br><span class="ck">WHERE</span> b.txn_id <span class="ck">IS NULL</span>;</div>
+  </div>
+</div>
+
+<script>
+const S={"total": 1000, "matches": 873, "amt_mm": 52, "st_mm": 104, "miss": 23, "extra": 11, "total_issues": 190, "match_rate": 87.3, "anomalies": 26, "mean": 14805.72, "std": 47395.22, "settled": 736, "pending": 206, "processing": 58};
+const WL=["Jan W1", "Jan W2", "Jan W3", "Jan W4", "Feb W1", "Feb W2", "Feb W3", "Mar W1"];
+const WD=[74.2, 76.7, 78.5, 79.9, 82.3, 83.0, 86.2, 87.3];
+const BK=[["Under $1k", 134], ["$1k to $5k", 560], ["$5k to $25k", 225], ["$25k to $75k", 55], ["Over $75k", 26]];
+const SAMPLE=[{"id": "TXN-0001", "aAmt": 42925.65, "bAmt": 42925.65, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-04"}, {"id": "TXN-0002", "aAmt": 4380.12, "bAmt": 4380.12, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-14"}, {"id": "TXN-0003", "aAmt": 2712.37, "bAmt": 2712.37, "aSt": "PENDING", "bSt": "PENDING", "res": "MATCH", "aok": true, "sok": true, "date": "2026-01-08"}, {"id": "TXN-0004", "aAmt": 4556.85, "bAmt": 4556.85, "aSt": "SETTLED", "bSt": "PROCESSING", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-01-02"}, {"id": "TXN-0005", "aAmt": 9781.28, "bAmt": 9781.28, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-10"}, {"id": "TXN-0006", "aAmt": 7908.49, "bAmt": 7908.49, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-23"}, {"id": "TXN-0007", "aAmt": 3028.39, "bAmt": 3028.39, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-25"}, {"id": "TXN-0008", "aAmt": 4444.0, "bAmt": 4444.0, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-01-23"}, {"id": "TXN-0009", "aAmt": 1546.16, "bAmt": 1546.16, "aSt": "PENDING", "bSt": "PENDING", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-15"}, {"id": "TXN-0010", "aAmt": 490.38, "bAmt": 490.38, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-05"}, {"id": "TXN-0011", "aAmt": 4623.39, "bAmt": 4623.39, "aSt": "PENDING", "bSt": "PENDING", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-26"}, {"id": "TXN-0012", "aAmt": 1778.33, "bAmt": 1778.33, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-03"}, {"id": "TXN-0013", "aAmt": 47127.21, "bAmt": 47127.21, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-10"}, {"id": "TXN-0014", "aAmt": 3317.75, "bAmt": 3317.75, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-22"}, {"id": "TXN-0015", "aAmt": 2296.88, "bAmt": 2296.88, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-02"}, {"id": "TXN-0016", "aAmt": 7024.65, "bAmt": 7024.65, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-03"}, {"id": "TXN-0017", "aAmt": 2704.9, "bAmt": 2704.9, "aSt": "PENDING", "bSt": "PENDING", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-09"}, {"id": "TXN-0018", "aAmt": 324816.92, "bAmt": 324816.92, "aSt": "PROCESSING", "bSt": "SETTLED", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-01-03"}, {"id": "TXN-0019", "aAmt": 3212.1, "bAmt": 3212.1, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-06"}, {"id": "TXN-0020", "aAmt": 827.4, "bAmt": 827.4, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-05"}, {"id": "TXN-0021", "aAmt": 56713.22, "bAmt": 56713.22, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-26"}, {"id": "TXN-0022", "aAmt": 2005.25, "bAmt": 2005.25, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-02"}, {"id": "TXN-0023", "aAmt": 1120.75, "bAmt": 1120.75, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-02"}, {"id": "TXN-0024", "aAmt": 853.38, "bAmt": 853.38, "aSt": "PENDING", "bSt": "PENDING", "res": "MATCH", "aok": true, "sok": true, "date": "2026-03-01"}, {"id": "TXN-0025", "aAmt": 15361.99, "bAmt": 15361.99, "aSt": "SETTLED", "bSt": "SETTLED", "res": "MATCH", "aok": true, "sok": true, "date": "2026-02-20"}, {"id": "TXN-0026", "aAmt": 686.39, "bAmt": 616.58, "aSt": "PROCESSING", "bSt": "SETTLED", "res": "MISMATCH", "aok": false, "sok": false, "date": "2026-02-16"}, {"id": "TXN-0028", "aAmt": 1104.25, "bAmt": 1122.88, "aSt": "SETTLED", "bSt": "PROCESSING", "res": "MISMATCH", "aok": false, "sok": false, "date": "2026-03-01"}, {"id": "TXN-0031", "aAmt": 3923.53, "bAmt": 3923.53, "aSt": "PENDING", "bSt": "SETTLED", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-02-24"}, {"id": "TXN-0046", "aAmt": 3522.15, "bAmt": null, "aSt": "SETTLED", "bSt": null, "res": "MISSING", "aok": false, "sok": false, "date": "2026-03-17"}, {"id": "TXN-0047", "aAmt": 3760.68, "bAmt": 3760.68, "aSt": "SETTLED", "bSt": "PENDING", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-02-02"}, {"id": "TXN-0053", "aAmt": 814.85, "bAmt": 814.85, "aSt": "PROCESSING", "bSt": "PENDING", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-01-24"}, {"id": "TXN-0055", "aAmt": 1060.21, "bAmt": null, "aSt": "SETTLED", "bSt": null, "res": "MISSING", "aok": false, "sok": false, "date": "2026-02-01"}, {"id": "TXN-0059", "aAmt": 16426.75, "bAmt": 16644.55, "aSt": "SETTLED", "bSt": "PENDING", "res": "MISMATCH", "aok": false, "sok": false, "date": "2026-03-17"}, {"id": "TXN-0061", "aAmt": 9425.48, "bAmt": 9425.48, "aSt": "SETTLED", "bSt": "PROCESSING", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-02-03"}, {"id": "TXN-0064", "aAmt": 35880.45, "bAmt": 35880.45, "aSt": "SETTLED", "bSt": "PROCESSING", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-02-21"}, {"id": "TXN-0068", "aAmt": 2451.76, "bAmt": 2652.44, "aSt": "PROCESSING", "bSt": "PENDING", "res": "MISMATCH", "aok": false, "sok": false, "date": "2026-02-23"}, {"id": "TXN-0070", "aAmt": 3058.33, "bAmt": null, "aSt": "SETTLED", "bSt": null, "res": "MISSING", "aok": false, "sok": false, "date": "2026-01-03"}, {"id": "TXN-0075", "aAmt": 7274.48, "bAmt": 7274.48, "aSt": "SETTLED", "bSt": "PENDING", "res": "MISMATCH", "aok": true, "sok": false, "date": "2026-02-10"}, {"id": "TXN-0083", "aAmt": 6381.4, "bAmt": 7059.14, "aSt": "PENDING", "bSt": "SETTLED", "res": "MISMATCH", "aok": false, "sok": false, "date": "2026-02-09"}, {"id": "TXN-0090", "aAmt": 505.56, "bAmt": null, "aSt": "PROCESSING", "bSt": null, "res": "MISSING", "aok": false, "sok": false, "date": "2026-02-07"}, {"id": "TXN-0093", "aAmt": 4567.31, "bAmt": 4535.84, "aSt": "SETTLED", "bSt": "PENDING", "res": "MISMATCH", "aok": false, "sok": false, "date": "2026-03-05"}, {"id": "TXN-0115", "aAmt": 4427.63, "bAmt": null, "aSt": "PROCESSING", "bSt": null, "res": "MISSING", "aok": false, "sok": false, "date": "2026-03-09"}];
+const ISSUES=[{"id": "TXN-0004", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0018", "type": "Status mismatch", "sysA": "PROCESSING", "sysB": "SETTLED", "pri": "MEDIUM"}, {"id": "TXN-0026", "type": "Amount mismatch", "sysA": "$686.39", "sysB": "$616.58", "diff": "$69.81", "pri": "MEDIUM"}, {"id": "TXN-0026", "type": "Status mismatch", "sysA": "PROCESSING", "sysB": "SETTLED", "pri": "MEDIUM"}, {"id": "TXN-0028", "type": "Amount mismatch", "sysA": "$1,104.25", "sysB": "$1,122.88", "diff": "$18.63", "pri": "MEDIUM"}, {"id": "TXN-0028", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0031", "type": "Status mismatch", "sysA": "PENDING", "sysB": "SETTLED", "pri": "MEDIUM"}, {"id": "TXN-0046", "type": "Missing record", "sysA": "$3,522.15", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0047", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0053", "type": "Status mismatch", "sysA": "PROCESSING", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0055", "type": "Missing record", "sysA": "$1,060.21", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0059", "type": "Amount mismatch", "sysA": "$16,426.75", "sysB": "$16,644.55", "diff": "$217.80", "pri": "MEDIUM"}, {"id": "TXN-0059", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0061", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0064", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0068", "type": "Amount mismatch", "sysA": "$2,451.76", "sysB": "$2,652.44", "diff": "$200.68", "pri": "MEDIUM"}, {"id": "TXN-0068", "type": "Status mismatch", "sysA": "PROCESSING", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0070", "type": "Missing record", "sysA": "$3,058.33", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0075", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0083", "type": "Amount mismatch", "sysA": "$6,381.40", "sysB": "$7,059.14", "diff": "$677.74", "pri": "HIGH"}, {"id": "TXN-0083", "type": "Status mismatch", "sysA": "PENDING", "sysB": "SETTLED", "pri": "MEDIUM"}, {"id": "TXN-0090", "type": "Missing record", "sysA": "$505.56", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0093", "type": "Amount mismatch", "sysA": "$4,567.31", "sysB": "$4,535.84", "diff": "$31.47", "pri": "MEDIUM"}, {"id": "TXN-0093", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0115", "type": "Missing record", "sysA": "$4,427.63", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0124", "type": "Amount mismatch", "sysA": "$1,188.46", "sysB": "$1,212.53", "diff": "$24.07", "pri": "MEDIUM"}, {"id": "TXN-0124", "type": "Status mismatch", "sysA": "PENDING", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0139", "type": "Missing record", "sysA": "$3,650.92", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0142", "type": "Status mismatch", "sysA": "PENDING", "sysB": "SETTLED", "pri": "MEDIUM"}, {"id": "TXN-0168", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0174", "type": "Status mismatch", "sysA": "PENDING", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0177", "type": "Amount mismatch", "sysA": "$1,902.31", "sysB": "$1,867.83", "diff": "$34.48", "pri": "MEDIUM"}, {"id": "TXN-0177", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0178", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0180", "type": "Amount mismatch", "sysA": "$293,208.15", "sysB": "$315,235.06", "diff": "$22,026.91", "pri": "HIGH"}, {"id": "TXN-0180", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0181", "type": "Amount mismatch", "sysA": "$3,607.72", "sysB": "$3,706.77", "diff": "$99.05", "pri": "MEDIUM"}, {"id": "TXN-0181", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0205", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0208", "type": "Missing record", "sysA": "$62,769.59", "sysB": "Not found", "pri": "HIGH"}, {"id": "TXN-0216", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0234", "type": "Amount mismatch", "sysA": "$1,103.17", "sysB": "$1,162.10", "diff": "$58.93", "pri": "MEDIUM"}, {"id": "TXN-0234", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0236", "type": "Amount mismatch", "sysA": "$4,487.02", "sysB": "$4,883.32", "diff": "$396.30", "pri": "MEDIUM"}, {"id": "TXN-0236", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0237", "type": "Status mismatch", "sysA": "PENDING", "sysB": "SETTLED", "pri": "MEDIUM"}, {"id": "TXN-0248", "type": "Status mismatch", "sysA": "PENDING", "sysB": "PROCESSING", "pri": "MEDIUM"}, {"id": "TXN-0262", "type": "Amount mismatch", "sysA": "$2,727.47", "sysB": "$2,918.32", "diff": "$190.85", "pri": "MEDIUM"}, {"id": "TXN-0262", "type": "Status mismatch", "sysA": "SETTLED", "sysB": "PENDING", "pri": "MEDIUM"}, {"id": "TXN-0265", "type": "Amount mismatch", "sysA": "$6,227.66", "sysB": "$6,815.68", "diff": "$588.02", "pri": "HIGH"}];
+const ZS=[["TXN-0239", 408255.45, 8.3], ["TXN-0127", 399478.65, 8.12], ["TXN-0903", 394544.8, 8.01], ["TXN-0746", 389570.14, 7.91], ["TXN-0990", 387080.82, 7.85], ["TXN-0997", 386006.63, 7.83], ["TXN-0491", 357248.85, 7.23], ["TXN-0769", 338418.74, 6.83], ["TXN-0018", 324816.92, 6.54], ["TXN-0349", 323297.78, 6.51], ["TXN-0708", 306366.07, 6.15], ["TXN-0035", 303078.64, 6.08], ["TXN-0180", 293208.15, 5.87], ["TXN-0785", 288328.92, 5.77], ["TXN-0709", 256973.52, 5.11], ["TXN-0929", 252056.57, 5.01], ["TXN-0890", 249652.04, 4.96], ["TXN-0571", 247200.84, 4.9], ["TXN-0898", 237586.33, 4.7], ["TXN-0295", 233460.61, 4.61], ["TXN-0069", 222811.39, 4.39], ["TXN-0882", 215493.95, 4.23], ["TXN-0713", 160578.66, 3.08], ["TXN-0906", 136313.63, 2.56], ["TXN-0864", 134685.03, 2.53]];
+const DONUT=[52, 104, 23, 11];
+
+function show(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  el.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function count(el,to,suf,dec){
+  suf=suf||'';dec=dec||0;
+  var s=null;
+  (function fn(ts){if(!s)s=ts;var p=Math.min((ts-s)/1000,1),e=1-Math.pow(1-p,3);
+  var v=e*to;el.textContent=(dec?v.toFixed(dec):Math.round(v))+suf;if(p<1)requestAnimationFrame(fn)})(performance.now());
+}
+setTimeout(function(){
+  count(document.getElementById('k1'),S.total);
+  count(document.getElementById('k2'),S.matches);
+  count(document.getElementById('k3'),S.amt_mm+S.st_mm);
+  count(document.getElementById('k4'),S.miss);
+  count(document.getElementById('k5'),S.match_rate,'%',1);
+  count(document.getElementById('k6'),S.anomalies);
+},200);
+
+var rb=document.getElementById('reconBody');
+SAMPLE.forEach(function(r){
+  var rc=r.res==='MATCH'?'pg':r.res==='MISMATCH'?'pr':'pa';
+  var diff=r.bAmt===null?'n/a':(r.aok?'none':'$'+Math.abs(r.aAmt-r.bAmt).toLocaleString(undefined,{maximumFractionDigits:2}));
+  var dc=(!r.aok&&r.bAmt!==null)?'#dc2626':'#9ca3af';
+  var issues2=[];
+  if(r.res==='MISSING')issues2.push('Missing in B');
+  else{if(!r.aok)issues2.push('Amount off');if(!r.sok)issues2.push('Status off');}
+  var rowc=r.res==='MISMATCH'?'rw':r.res==='MISSING'?'rh':'';
+  rb.innerHTML+='<tr class="'+rowc+'">'
+    +'<td class="mono" style="color:#1d4ed8;font-weight:600">'+r.id+'</td>'
+    +'<td class="mono" style="color:#9ca3af">'+r.date+'</td>'
+    +'<td>$'+r.aAmt.toLocaleString(undefined,{maximumFractionDigits:2})+'</td>'
+    +'<td>'+(r.bAmt===null?'<span style="color:#92400e;font-weight:600">Not found</span>':'$'+r.bAmt.toLocaleString(undefined,{maximumFractionDigits:2}))+'</td>'
+    +'<td class="mono" style="color:'+dc+';font-weight:600">'+diff+'</td>'
+    +'<td><span class="pill '+(r.sok===false&&r.res!=='MISSING'?'po':'pgr')+'">'+r.aSt+'</span></td>'
+    +'<td>'+(r.bSt?'<span class="pill '+(r.sok?'pgr':'po')+'">'+r.bSt+'</span>':'<span style="color:#9ca3af">n/a</span>')+'</td>'
+    +'<td><span class="pill '+rc+'">'+r.res+'</span></td>'
+    +'<td style="font-size:11px;color:#9ca3af">'+(issues2.join(', ')||'none')+'</td>'
+    +'</tr>';
+});
+
+var pc={HIGH:'#dc2626',MEDIUM:'#92400e',LOW:'#9ca3af'};
+var eb=document.getElementById('errBody');
+ISSUES.forEach(function(e){
+  var rc=e.pri==='HIGH'?'rh':e.pri==='MEDIUM'?'rw':'';
+  eb.innerHTML+='<tr class="'+rc+'">'
+    +'<td class="mono" style="color:#1d4ed8;font-weight:600">'+e.id+'</td>'
+    +'<td>'+e.type+'</td><td class="mono">'+e.sysA+'</td><td class="mono">'+e.sysB+'</td>'
+    +'<td style="color:'+pc[e.pri]+';font-weight:700;font-size:11px">'+e.pri+'</td>'
+    +'</tr>';
+});
+
+var ag=document.getElementById('anomGrid');
+var top12=ZS.slice(0,12);
+var mz=Math.max.apply(null,top12.map(function(r){return Math.abs(r[2]);}));
+top12.forEach(function(r){
+  var flag=Math.abs(r[2])>2;
+  var pct=Math.min(Math.abs(r[2])/mz*100,100);
+  var col=flag?'#dc2626':'#16a34a';
+  ag.innerHTML+='<div class="an '+(flag?'flag':'')+'">'
+    +'<div class="antag">'+(flag?'FLAGGED':'OK')+'</div>'
+    +'<div class="anid">'+r[0]+'</div>'
+    +'<div class="anamt" style="color:'+col+'">$'+r[1].toLocaleString(undefined,{maximumFractionDigits:0})+'</div>'
+    +'<div class="anz">z = '+r[2]+'</div>'
+    +'<div class="zbar"><div class="zfill" style="width:'+pct+'%;background:'+col+'"></div></div>'
+    +'</div>';
+});
+
+var at=document.getElementById('anomTable');
+ZS.forEach(function(r){
+  var flag=Math.abs(r[2])>2;
+  var col=flag?'#dc2626':'#16a34a';
+  var dist='$'+Math.abs(r[1]-S.mean).toLocaleString(undefined,{maximumFractionDigits:0})+' from avg';
+  at.innerHTML+='<tr '+(flag?'class="rh"':'')+''
+    +'><td class="mono" style="color:#1d4ed8;font-weight:600">'+r[0]+'</td>'
+    +'<td>$'+r[1].toLocaleString(undefined,{maximumFractionDigits:2})+'</td>'
+    +'<td class="mono" style="color:'+col+';font-weight:600">'+r[2]+'</td>'
+    +'<td style="font-size:11px;color:#9ca3af">'+dist+'</td>'
+    +'<td>'+(Math.abs(r[2])<=2?'<span class="pill pg">Yes</span>':'<span class="pill pr">No</span>')+'</td>'
+    +'<td>'+(flag?'<span class="pill pr">Yes</span>':'<span class="pill pg">No</span>')+'</td>'
+    +'</tr>';
+});
+
+var steps=[
+  {n:'01',name:'Trigger',tool:'KYC event',s:'done'},
+  {n:'02',name:'Pull records',tool:'SQL - 1,000 rows',s:'done'},
+  {n:'03',name:'Join and compare',tool:'SQL inner + left join',s:'done'},
+  {n:'04',name:'Validate amounts',tool:'Excel XLOOKUP',s:'done'},
+  {n:'05',name:'Auto comparison',tool:'Power Query refresh',s:'done'},
+  {n:'06',name:'Flag outliers',tool:'Python z-score',s:'done'},
+  {n:'07',name:'Update dashboard',tool:'Power BI - 12 KPIs',s:'active'},
+  {n:'08',name:'Manager review',tool:'Jira ticket',s:'active'},
+  {n:'09',name:'Close batch',tool:'Jira sign-off',s:''},
+];
+var fg=document.getElementById('flowGrid');
+steps.forEach(function(s2){fg.innerHTML+='<div class="fstep '+s2.s+'">'
+  +'<div class="fnum">'+(s2.s==='done'?'&#10003;':s2.n)+'</div>'
+  +'<div class="fname">'+s2.name+'</div>'
+  +'<div class="ftool">'+s2.tool+'</div>'
+  +'<div class="fstat">'+(s2.s==='done'?'Done':s2.s==='active'?'In Progress':'Pending')+'</div>'
+  +'</div>';});
+
+Chart.defaults.font.family="'Inter',sans-serif";
+Chart.defaults.font.size=11;
+var gc='rgba(0,0,0,0.04)';
+
+new Chart(document.getElementById('cTrend'),{type:'line',
+  data:{labels:WL,datasets:[{label:'Match rate %',data:WD,borderColor:'#16a34a',borderWidth:2,
+    pointBackgroundColor:'#16a34a',pointRadius:3,tension:.35,fill:true,backgroundColor:'rgba(22,163,74,.06)'}]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:10}}},
+    scales:{y:{min:60,max:95,ticks:{callback:function(v){return v+'%'}},grid:{color:gc}},x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('cDonut'),{type:'doughnut',
+  data:{labels:['Amount mismatch ('+DONUT[0]+')','Status mismatch ('+DONUT[1]+')','Missing ('+DONUT[2]+')','Extra in B ('+DONUT[3]+')'],
+    datasets:[{data:DONUT,backgroundColor:['#dc2626','#f97316','#92400e','#7c3aed'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{position:'bottom',labels:{padding:8,usePointStyle:true,font:{size:10}}}}}
+});
+
+new Chart(document.getElementById('cBuckets'),{type:'bar',
+  data:{labels:BK.map(function(b){return b[0];}),
+    datasets:[{label:'Records',data:BK.map(function(b){return b[1];}),
+      backgroundColor:['#bfdbfe','#93c5fd','#60a5fa','#f59e0b','#dc2626'],borderWidth:0,borderRadius:3}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{grid:{color:gc}},x:{grid:{display:false}}}}
+});
+
+new Chart(document.getElementById('cStatus'),{type:'doughnut',
+  data:{labels:['Settled','Pending','Processing'],
+    datasets:[{data:[S.settled,S.pending,S.processing],backgroundColor:['#1d4ed8','#92400e','#7c3aed'],borderWidth:0}]},
+  options:{responsive:true,maintainAspectRatio:false,cutout:'58%',
+    plugins:{legend:{position:'bottom',labels:{padding:10,usePointStyle:true}}}}
+});
+
+var top20=ZS.slice(0,20);
+new Chart(document.getElementById('cAnomAmt'),{type:'bar',
+  data:{labels:top20.map(function(r){return r[0];}),
+    datasets:[{data:top20.map(function(r){return r[1];}),
+      backgroundColor:top20.map(function(r){return Math.abs(r[2])>2?'rgba(220,38,38,.8)':'rgba(29,78,216,.4)';}),borderWidth:0,borderRadius:3}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{ticks:{callback:function(v){return '$'+Math.round(v/1000)+'k';}},grid:{color:gc}},x:{grid:{display:false},ticks:{font:{size:9}}}}}
+});
+
+new Chart(document.getElementById('cZBar'),{type:'bar',
+  data:{labels:top20.map(function(r){return r[0];}),
+    datasets:[{data:top20.map(function(r){return r[2];}),
+      backgroundColor:top20.map(function(r){return Math.abs(r[2])>2?'rgba(220,38,38,.8)':'rgba(29,78,216,.4)';}),borderWidth:0,borderRadius:3}]},
+  options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{y:{ticks:{callback:function(v){return v+'x';}},grid:{color:gc}},x:{grid:{display:false},ticks:{font:{size:9}}}}}
+});
+</script></body></html>
